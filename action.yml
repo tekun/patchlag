@@ -1,0 +1,15 @@
+name: patchlag
+description: Check whether a fork carries the upstream repo's published security fixes (GHSA).
+branding: { icon: shield, color: orange }
+inputs:
+  upstream: { description: "upstream owner/repo", required: true }
+  fork: { description: "fork owner/repo", required: true }
+  ref: { description: "fork ref to check", required: false, default: "" }
+  since: { description: "only advisories published on/after (YYYY-MM-DD)", required: false, default: "2024-01-01" }
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        python3 "$GITHUB_ACTION_PATH/patchlag.py" "${{ inputs.upstream }}" "${{ inputs.fork }}" \
+          ${{ inputs.ref && format('--ref {0}', inputs.ref) || '' }} --since "${{ inputs.since }}"
